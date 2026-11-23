@@ -1,7 +1,7 @@
-import { CAG_MODEL_DS4_FLASH, CAG_MODEL_GEMMA } from './cagEval'
+import { CAG_MODEL_DS4_FLASH, CAG_MODEL_GEMMA, CAG_MODEL_INKLING_2_SMALL } from './cagEval'
 import type { CagSource } from './cag'
 
-export const AUDREY_SKILL_DEFAULT_MODEL = CAG_MODEL_GEMMA
+export const AUDREY_SKILL_DEFAULT_MODEL = CAG_MODEL_INKLING_2_SMALL
 export const AUDREY_SKILL_GLM_52_MODEL = '@cf/zai-org/glm-5.2'
 export const AUDREY_SKILL_FUGU_MODEL = 'fugu'
 export const AUDREY_SKILL_NEMOTRON_ULTRA_MODEL = 'nemotron-ultra'
@@ -13,6 +13,7 @@ export const AUDREY_SKILL_DS4_FLASH_MODEL = CAG_MODEL_DS4_FLASH
 
 const ALLOWED_AUDREY_MODELS: Record<string, true> = {
   [AUDREY_SKILL_DEFAULT_MODEL]: true,
+  [CAG_MODEL_GEMMA]: true,
   [AUDREY_SKILL_GLM_52_MODEL]: true,
   [AUDREY_SKILL_FUGU_MODEL]: true,
   [AUDREY_SKILL_NEMOTRON_ULTRA_MODEL]: true,

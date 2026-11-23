@@ -1,5 +1,5 @@
 import {
-  CAG_MODEL_GEMMA,
+  CAG_MODEL_INKLING_2_SMALL,
   CAG_TYPICAL_INPUT_TOKENS,
   CAG_TYPICAL_OUTPUT_TOKENS,
   estimateCagRequestCostUsd,
@@ -77,7 +77,7 @@ export type CagOptions = {
 }
 
 export { CAG_MODEL_GEMMA } from './cagEval'
-export const DEFAULT_CAG_MODEL = CAG_MODEL_GEMMA
+export const DEFAULT_CAG_MODEL = CAG_MODEL_INKLING_2_SMALL
 
 export const DEFAULT_ARCHIVE_BASE_URL = 'https://archive.tw'
 export const DEFAULT_TOP_K = 4

@@ -1,4 +1,5 @@
 export const CAG_MODEL_GEMMA = '@cf/google/gemma-4-26b-a4b-it'
+export const CAG_MODEL_INKLING_2_SMALL = '@cf/thinkingmachines/inkling-2-small'
 /** DeepSeek V4 Flash on the Workers AI binding; same 0731 build as ds4-server. */
 export const CAG_MODEL_DS4_FLASH = '@cf/deepseek-ai/deepseek-v4-flash-0731'
 
@@ -15,6 +16,11 @@ export type CagModelPricing = {
 // and baseten.co/library/nvidia-nemotron-ultra.
 export const CAG_MODEL_PRICING: Record<string, CagModelPricing> = {
   [CAG_MODEL_GEMMA]: { inputPerMillionUsd: 0.10, outputPerMillionUsd: 0.30 },
+  [CAG_MODEL_INKLING_2_SMALL]: {
+    inputPerMillionUsd: 0.30,
+    outputPerMillionUsd: 1.00,
+    cachedInputPerMillionUsd: 0.10,
+  },
   [CAG_MODEL_DS4_FLASH]: {
     inputPerMillionUsd: 0.44,
     outputPerMillionUsd: 1.32,

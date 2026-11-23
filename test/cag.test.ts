@@ -909,7 +909,7 @@ test('normalizeCagOptions returns effective parameters used by CAG', () => {
   assert.equal(minimums.maxCompletionTokens, 1)
 })
 
-test('public CAG endpoint always uses fixed Gemma model', async () => {
+test('public CAG endpoint uses Inkling regardless of the model query parameter', async () => {
   const aiCalls: { model: string; input: Record<string, unknown> }[] = []
   const ai = {
     run: async (model: string, input: Record<string, unknown>) => {
@@ -957,7 +957,7 @@ test('public CAG endpoint always uses fixed Gemma model', async () => {
   const chatModels = aiCalls
     .filter(({ input }) => Array.isArray(input.messages))
     .map(({ model }) => model)
-  assert.deepEqual(chatModels, [DEFAULT_CAG_MODEL])
+  assert.deepEqual(chatModels, ['@cf/thinkingmachines/inkling-2-small'])
 })
 test('/au uses Audrey skill prompt, selected safe model, strict citations, and separate cache namespace', async () => {
   const aiCalls: { model: string; input: Record<string, unknown> }[] = []
@@ -1113,10 +1113,10 @@ test('/au cache key varies by the selected Audrey model', async () => {
     return keys[0]
   }
 
-  const gemmaKey = await makeRequest(DEFAULT_CAG_MODEL)
+  const inklingKey = await makeRequest(DEFAULT_CAG_MODEL)
   const glmKey = await makeRequest(AUDREY_SKILL_GLM_52_MODEL)
   const fuguKey = await makeRequest(AUDREY_SKILL_FUGU_MODEL)
-  assert.ok(gemmaKey?.startsWith('cache/v10/au/'))
+  assert.ok(inklingKey?.startsWith('cache/v10/au/'))
   assert.ok(glmKey?.startsWith('cache/v10/au/'))
   assert.ok(fuguKey?.startsWith('cache/v10/au/'))
   assert.notEqual(glmKey, fuguKey)

@@ -76,8 +76,8 @@ type Bindings = {
   CAG_RETRIEVER?: string
   CAG_VECTORIZE_MIN_SCORE?: string
   /**
-   * Model used by /au. Gemma default; glm-5.2 and deepseek-v4-flash-0731 run on
-   * the Workers AI binding, fugu and nemotron-ultra go out via AI Gateway.
+   * Model used by /au. Inkling 2 Small defaults to the Workers AI binding;
+   * fugu and nemotron-ultra go out via AI Gateway.
    */
   AUDREY_MODEL?: string
   SAKANA_API_KEY?: string
@@ -978,7 +978,7 @@ async function replyWithCag(
   // 全英文提問（issue #37）：以英文生成並回覆固定訊息；含中文則沿用預設繁中。
   const answerLanguage = detectCagAnswerLanguage(question)
   const lang: WebMessageLang = answerLanguage === 'en' ? 'en' : 'zh-Hant'
-  // 回答生成對齊 /au：用 Audrey skill 模型（AUDREY_MODEL 未設時與 DEFAULT_CAG_MODEL 同為 Gemma）。
+  // 回答生成對齊 /au：用 Audrey skill 模型（AUDREY_MODEL 未設時與 /cag 同為 Inkling）。
   const model = resolveAudreySkillModel(env.AUDREY_MODEL)
   // 快取：相同問題（retriever／model／語言相同）7 天內直接用快取的答案與來源回覆，不跑檢索與 AI。
   // answerLanguage 由問題字元決定，故同一問題語言固定；en 入 key 避免沿用舊的繁中快取項。

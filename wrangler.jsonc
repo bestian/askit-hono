@@ -40,7 +40,7 @@
     // 亦可用 /cag?retriever=archive 之類的查詢參數逐次覆寫，方便 A/B 比較。
     "CAG_RETRIEVER": "vectorize",
     // 全域生成預算：快取未命中的 /ask、/cag 與 LINE CAG 生成共享同一組 DO 計數器。
-    // 以 Gemma 4 26B A4B 典型請求（約 6700 input + 300 output tokens）估算，每次約 <= $0.001。
+    // 以 Inkling 2 Small 典型請求（約 6700 input + 300 output tokens）估算，每次約 $0.0023。
     "GLOBAL_GENERATION_LIMIT_PER_MINUTE": "30",
     "GLOBAL_GENERATION_LIMIT_PER_DAY": "1000",
     // 異常請求黑名單（issue #27）：同一 IP/Id 在視窗內累積達門檻次數的
@@ -48,11 +48,9 @@
     // 視窗設 "0" = 不限視窗、全期間累計。
     "ABUSE_BLACKLIST_THRESHOLD": "3",
     "ABUSE_COUNT_WINDOW_HOURS": "24",
-    // /au 預設模型：deepseek-v4-flash-0731，走 Workers AI binding（不經 AI
-    // Gateway，因此這條路徑不需要 CF_AIG_TOKEN，也沒有外部供應商看得到問題）。
-    // 改回 "nemotron-ultra"（Baseten via AI Gateway）或 "fugu" 即可切換；
-    // 兩者都需要 wrangler secret put CF_AIG_TOKEN（Baseten 金鑰存在 CF 端）。
-    "AUDREY_MODEL": "@cf/deepseek-ai/deepseek-v4-flash-0731"
+    // /au 預設模型：Inkling 2 Small，走 Workers AI binding。
+    // "nemotron-ultra" / "fugu" 改走 AI Gateway，需要 CF_AIG_TOKEN。
+    "AUDREY_MODEL": "@cf/thinkingmachines/inkling-2-small"
   },
 
   // CPU 上限：避免單次請求異常消耗 Worker CPU；AI/網路等待不計入 CPU time。
@@ -84,9 +82,9 @@
     }
   ],
 
-  // Workers AI：/cag/:question 使用此 binding 呼叫 Gemma 4 26B A4B，
+  // Workers AI：/cag/:question 使用此 binding 呼叫 Inkling 2 Small，
   // 並（啟用 Vectorize 後）用 @cf/google/embeddinggemma-300m 將問句嵌入成查詢向量。
-  // Workers AI: /cag/:question uses this binding to call Gemma 4 26B A4B.
+  // Workers AI: /cag/:question uses this binding to call Inkling 2 Small.
   "ai": {
     "binding": "AI",
     "remote": true

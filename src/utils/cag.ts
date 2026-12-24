@@ -966,7 +966,8 @@ export function markdownCitationFootnotes(footnotes: string[]): TransformStream<
           continue
         }
 
-        if (/\s/.test(char) && digits === '') {
+        // A model may write [^1] itself: it is the same citation, and it needs its footnote too.
+        if (/[\s^]/.test(char) && digits === '') {
           continue
         }
         if (/\d/.test(char) && digits.length < 9) {

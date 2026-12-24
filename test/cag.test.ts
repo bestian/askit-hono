@@ -1061,8 +1061,8 @@ test('/au uses Audrey skill prompt, selected safe model, strict citations, and s
   assert.doesNotMatch(answerBody, /https:\/\/archive\.tw\/2026-05-28-demo#s63852758/)
   assert.match(body, /\[\^1\]: \[[^\]]+ — 唐鳳\]\(https:\/\/archive\.tw\/2026-05-28-demo#s63852758\)/)
 
-  assert.ok(cacheGets.every((key) => key.startsWith('cache/v10/au/')))
-  assert.ok(cachePuts.every((key) => key.startsWith('cache/v10/au/')))
+  assert.ok(cacheGets.every((key) => key.startsWith('cache/v11/au/')))
+  assert.ok(cachePuts.every((key) => key.startsWith('cache/v11/au/')))
   assert.ok(cacheGets.length >= 1)
   assert.ok(cachePuts.length >= 1)
 })
@@ -1116,9 +1116,9 @@ test('/au cache key varies by the selected Audrey model', async () => {
   const inklingKey = await makeRequest(DEFAULT_CAG_MODEL)
   const glmKey = await makeRequest(AUDREY_SKILL_GLM_52_MODEL)
   const fuguKey = await makeRequest(AUDREY_SKILL_FUGU_MODEL)
-  assert.ok(inklingKey?.startsWith('cache/v10/au/'))
-  assert.ok(glmKey?.startsWith('cache/v10/au/'))
-  assert.ok(fuguKey?.startsWith('cache/v10/au/'))
+  assert.ok(inklingKey?.startsWith('cache/v11/au/'))
+  assert.ok(glmKey?.startsWith('cache/v11/au/'))
+  assert.ok(fuguKey?.startsWith('cache/v11/au/'))
   assert.notEqual(glmKey, fuguKey)
 })
 

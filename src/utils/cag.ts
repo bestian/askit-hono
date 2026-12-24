@@ -1,5 +1,6 @@
+import { runWorkersAiChat, workersAiChatModelFor } from '@au/cf-ai-gateway'
+
 import {
-  CAG_MODEL_INKLING_2_SMALL,
   CAG_TYPICAL_INPUT_TOKENS,
   CAG_TYPICAL_OUTPUT_TOKENS,
   estimateCagRequestCostUsd,
@@ -77,7 +78,7 @@ export type CagOptions = {
 }
 
 export { CAG_MODEL_GEMMA } from './cagEval'
-export const DEFAULT_CAG_MODEL = CAG_MODEL_INKLING_2_SMALL
+export const DEFAULT_CAG_MODEL = workersAiChatModelFor('zh')
 
 export const DEFAULT_ARCHIVE_BASE_URL = 'https://archive.tw'
 export const DEFAULT_TOP_K = 4
@@ -172,7 +173,7 @@ export function normalizeCagOptions(options?: CagOptions): NormalizedCagOptions 
       1,
       8_192,
     ),
-    model: options?.model ?? DEFAULT_CAG_MODEL,
+    model: options?.model ?? workersAiChatModelFor(options?.answerLanguage ?? 'zh'),
     archiveBaseUrl: normalizeArchiveBaseUrl(options?.archiveBaseUrl),
     retriever: options?.retriever ?? 'archive',
     vectorizeMinScore: options?.vectorizeMinScore ?? DEFAULT_VECTORIZE_MIN_COSINE_SCORE,
@@ -1091,7 +1092,8 @@ async function runCagCompletion(
       stream,
     )
   }
-  return ai.run(
+  return runWorkersAiChat(
+    ai,
     model,
     buildCagAiRunInput(messages, maxCompletionTokens, stream),
   )

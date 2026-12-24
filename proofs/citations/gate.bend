@@ -1,6 +1,6 @@
 # The last gate before an answer is shown. LAWS.bend says what it promises.
 #
-# The model writes text. src/utils/citations.ts turns it into pieces, one for each sign and
+# The model writes text. packages/cf-ai-gateway/src/citations.ts turns it into pieces, one for each sign and
 # one for each citation, and shows only what `step` lets through. No text comes in here.
 
 import Base

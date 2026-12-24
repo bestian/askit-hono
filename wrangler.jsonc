@@ -40,7 +40,7 @@
     // 亦可用 /cag?retriever=archive 之類的查詢參數逐次覆寫，方便 A/B 比較。
     "CAG_RETRIEVER": "vectorize",
     // 全域生成預算：快取未命中的 /ask、/cag 與 LINE CAG 生成共享同一組 DO 計數器。
-    // 以 Inkling 2 Small 典型請求（約 6700 input + 300 output tokens）估算，每次約 $0.0023。
+    // 2026-12-24 以 14 題實測：華文（DeepSeek V4.1 Flash）每次約 $0.0009，英文（Gemma 4）約 $0.0002。
     "GLOBAL_GENERATION_LIMIT_PER_MINUTE": "30",
     "GLOBAL_GENERATION_LIMIT_PER_DAY": "1000",
     // 異常請求黑名單（issue #27）：同一 IP/Id 在視窗內累積達門檻次數的
@@ -48,9 +48,10 @@
     // 視窗設 "0" = 不限視窗、全期間累計。
     "ABUSE_BLACKLIST_THRESHOLD": "3",
     "ABUSE_COUNT_WINDOW_HOURS": "24",
-    // /au 預設模型：Inkling 2 Small，走 Workers AI binding。
+    // auto：依回答語言選模型（華文 DeepSeek V4.1 Flash、英文 Gemma 4），走 Workers AI binding，互為備援。
+    // 填入 src/utils/audreySkill.ts 允許的模型 id 則所有語言都用它。
     // "nemotron-ultra" / "fugu" 改走 AI Gateway，需要 CF_AIG_TOKEN。
-    "AUDREY_MODEL": "@cf/thinkingmachines/inkling-2-small"
+    "AUDREY_MODEL": "auto"
   },
 
   // CPU 上限：避免單次請求異常消耗 Worker CPU；AI/網路等待不計入 CPU time。
@@ -82,15 +83,14 @@
     }
   ],
 
-  // Workers AI：/cag/:question 使用此 binding 呼叫 Inkling 2 Small，
-  // 並（啟用 Vectorize 後）用 @cf/google/embeddinggemma-300m 將問句嵌入成查詢向量。
-  // Workers AI: /cag/:question uses this binding to call Inkling 2 Small.
+  // Workers AI：/cag、/au 與 LINE 用此 binding 生成回答，並用 @cf/google/embeddinggemma-300m 將問句嵌入成查詢向量。
+  // Workers AI: /cag, /au and LINE generate and embed questions through this binding.
   "ai": {
     "binding": "AI",
     "remote": true
   },
 
-  // Vectorize：語意檢索索引（issue #15）。索引已建立並回填 2163 筆向量（768/cosine）。
+  // Vectorize：語意檢索索引（issue #15）。索引已建立並回填約一萬筆向量（768/cosine）。
   //   重建：npm run vectorize:create；增量/回填：npm run vectorize:sync
   // 查無結果時 CAG 仍會自動回退 archive.tw 檢索。
   "vectorize": [

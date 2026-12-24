@@ -6,4 +6,5 @@ export * from './modelIds';
 export * from './resolveGateway';
 export * from './askCors';
 export * from './workersAi';
+export * from './citations';
 //# sourceMappingURL=index.d.ts.map

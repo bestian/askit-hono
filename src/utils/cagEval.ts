@@ -1,7 +1,9 @@
-export const CAG_MODEL_GEMMA = '@cf/google/gemma-4-26b-a4b-it'
+import { WORKERS_AI_CHAT_MODEL, WORKERS_AI_CHINESE_CHAT_MODEL } from '@au/cf-ai-gateway'
+
+export const CAG_MODEL_GEMMA = WORKERS_AI_CHAT_MODEL
 export const CAG_MODEL_INKLING_2_SMALL = '@cf/thinkingmachines/inkling-2-small'
-/** DeepSeek V4 Flash on the Workers AI binding; same 0731 build as ds4-server. */
-export const CAG_MODEL_DS4_FLASH = '@cf/deepseek-ai/deepseek-v4-flash-0731'
+/** DeepSeek V4.1 Flash on the Workers AI binding. */
+export const CAG_MODEL_DS4_FLASH = WORKERS_AI_CHINESE_CHAT_MODEL
 
 export const CAG_EVAL_PASS_RATIO = 0.9
 
@@ -12,7 +14,7 @@ export type CagModelPricing = {
   cachedInputPerMillionUsd?: number
 }
 
-// Rates verified 2026-08-22 against developers.cloudflare.com/workers-ai/platform/pricing
+// Rates verified 2026-12-24 against developers.cloudflare.com/workers-ai/platform/pricing
 // and baseten.co/library/nvidia-nemotron-ultra.
 export const CAG_MODEL_PRICING: Record<string, CagModelPricing> = {
   [CAG_MODEL_GEMMA]: { inputPerMillionUsd: 0.10, outputPerMillionUsd: 0.30 },
@@ -22,9 +24,9 @@ export const CAG_MODEL_PRICING: Record<string, CagModelPricing> = {
     cachedInputPerMillionUsd: 0.10,
   },
   [CAG_MODEL_DS4_FLASH]: {
-    inputPerMillionUsd: 0.44,
-    outputPerMillionUsd: 1.32,
-    cachedInputPerMillionUsd: 0.014,
+    inputPerMillionUsd: 0.30,
+    outputPerMillionUsd: 1.20,
+    cachedInputPerMillionUsd: 0.006,
   },
   'nemotron-ultra': {
     inputPerMillionUsd: 0.60,

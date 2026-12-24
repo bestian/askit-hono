@@ -26,10 +26,7 @@ import {
   resolveCagSources,
   type CagOptions,
 } from '../src/utils/cag'
-import {
-  AUDREY_SKILL_FUGU_MODEL,
-  AUDREY_SKILL_GLM_52_MODEL,
-} from '../src/utils/audreySkill'
+import { AUDREY_SKILL_FUGU_MODEL } from '../src/utils/audreySkill'
 import { NOT_FOUND_REPLY_HTML } from '../src/utils/notFoundReply'
 import {
   findClosestMatchingSection,
@@ -909,15 +906,17 @@ test('normalizeCagOptions returns effective parameters used by CAG', () => {
   assert.equal(minimums.maxCompletionTokens, 1)
 })
 
-test('public CAG endpoint uses Inkling regardless of the model query parameter', async () => {
+test('public CAG endpoint picks the model by language, not by query, and the other one stands in', async () => {
   const aiCalls: { model: string; input: Record<string, unknown> }[] = []
   const ai = {
     run: async (model: string, input: Record<string, unknown>) => {
       aiCalls.push({ model, input })
       if ('text' in input) return { data: [[0.1, 0.2, 0.3]] }
+      if (retired === model) throw new Error('5028: Model has been deprecated')
       return { response: '測試回答 [1]' }
     },
   }
+  let retired = ''
   const vectorize: VectorizeBinding = {
     query: async () => ({
       matches: [
@@ -954,11 +953,26 @@ test('public CAG endpoint uses Inkling regardless of the model query parameter',
   assert.equal(getResponse.status, 200)
   await getResponse.text()
 
-  const chatModels = aiCalls
-    .filter(({ input }) => Array.isArray(input.messages))
-    .map(({ model }) => model)
-  assert.deepEqual(chatModels, ['@cf/thinkingmachines/inkling-2-small'])
+  const chatModels = () =>
+    aiCalls.filter(({ input }) => Array.isArray(input.messages)).map(({ model }) => model)
+  const chinese = '@cf/deepseek-ai/deepseek-v4.1-flash-1214'
+  const english = '@cf/google/gemma-4-26b-a4b-it'
+  assert.deepEqual(chatModels(), [chinese])
+
+  for (const [path, chosen, other] of [
+    ['/cag/test?lang=en', english, chinese],
+    ['/au/test?lang=en', english, chinese],
+    ['/au/%E6%B8%AC%E8%A9%A6', chinese, english],
+  ] as const) {
+    aiCalls.length = 0
+    retired = chosen
+    const response = await app.request(path, undefined, env, executionCtx)
+    assert.equal(response.status, 200)
+    assert.match(await response.text(), /測試回答 \[\^1\]/)
+    assert.deepEqual(chatModels(), [chosen, other])
+  }
 })
+
 test('/au uses Audrey skill prompt, selected safe model, strict citations, and separate cache namespace', async () => {
   const aiCalls: { model: string; input: Record<string, unknown> }[] = []
   const gatewayBodies: string[] = []
@@ -1113,13 +1127,13 @@ test('/au cache key varies by the selected Audrey model', async () => {
     return keys[0]
   }
 
-  const inklingKey = await makeRequest(DEFAULT_CAG_MODEL)
-  const glmKey = await makeRequest(AUDREY_SKILL_GLM_52_MODEL)
+  const defaultKey = await makeRequest(DEFAULT_CAG_MODEL)
+  const gemmaKey = await makeRequest('@cf/google/gemma-4-26b-a4b-it')
   const fuguKey = await makeRequest(AUDREY_SKILL_FUGU_MODEL)
-  assert.ok(inklingKey?.startsWith('cache/v11/au/'))
-  assert.ok(glmKey?.startsWith('cache/v11/au/'))
+  assert.ok(defaultKey?.startsWith('cache/v11/au/'))
+  assert.ok(gemmaKey?.startsWith('cache/v11/au/'))
   assert.ok(fuguKey?.startsWith('cache/v11/au/'))
-  assert.notEqual(glmKey, fuguKey)
+  assert.equal(new Set([defaultKey, gemmaKey, fuguKey]).size, 3)
 })
 
 test('question endpoints reject questions over 100 characters before retrieval or AI', async () => {

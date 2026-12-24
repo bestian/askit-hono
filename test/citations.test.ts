@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { Citations } from '../src/utils/citations'
+import { Citations } from '@au/cf-ai-gateway'
 
 const footnotes = [1, 2, 3].map((n) => `[source ${n}](https://archive.tw/talk-${n}#s10${n})`)
 

@@ -1,30 +1,32 @@
-import { CAG_MODEL_DS4_FLASH, CAG_MODEL_GEMMA, CAG_MODEL_INKLING_2_SMALL } from './cagEval'
-import type { CagSource } from './cag'
-import { Citations, citationStream } from './citations'
+import { Citations, citationStream, workersAiChatModelFor } from '@au/cf-ai-gateway'
 
-export const AUDREY_SKILL_DEFAULT_MODEL = CAG_MODEL_INKLING_2_SMALL
-export const AUDREY_SKILL_GLM_52_MODEL = '@cf/zai-org/glm-5.2'
+import type { CagSource } from './cag'
+import { CAG_MODEL_DS4_FLASH, CAG_MODEL_GEMMA, CAG_MODEL_INKLING_2_SMALL } from './cagEval'
+
 export const AUDREY_SKILL_FUGU_MODEL = 'fugu'
 export const AUDREY_SKILL_NEMOTRON_ULTRA_MODEL = 'nemotron-ultra'
 /**
- * DeepSeek V4 Flash via the Workers AI binding — no AI Gateway hop, so no
+ * DeepSeek V4.1 Flash via the Workers AI binding — no AI Gateway hop, so no
  * upstream provider key and no gateway run token on this path.
  */
 export const AUDREY_SKILL_DS4_FLASH_MODEL = CAG_MODEL_DS4_FLASH
 
 const ALLOWED_AUDREY_MODELS: Record<string, true> = {
-  [AUDREY_SKILL_DEFAULT_MODEL]: true,
+  [CAG_MODEL_INKLING_2_SMALL]: true,
   [CAG_MODEL_GEMMA]: true,
-  [AUDREY_SKILL_GLM_52_MODEL]: true,
   [AUDREY_SKILL_FUGU_MODEL]: true,
   [AUDREY_SKILL_NEMOTRON_ULTRA_MODEL]: true,
   [AUDREY_SKILL_DS4_FLASH_MODEL]: true,
 }
 
-export function resolveAudreySkillModel(value: string | undefined): string {
+/** An allowed AUDREY_MODEL answers in every language; `auto` or anything else picks by language. */
+export function resolveAudreySkillModel(
+  value: string | undefined,
+  answerLanguage?: 'en',
+): string {
   const model = value?.trim()
-  if (!model) return AUDREY_SKILL_DEFAULT_MODEL
-  return ALLOWED_AUDREY_MODELS[model] ? model : AUDREY_SKILL_DEFAULT_MODEL
+  if (model && ALLOWED_AUDREY_MODELS[model]) return model
+  return workersAiChatModelFor(answerLanguage ?? 'zh')
 }
 
 export function buildAudreySkillAnswerInstruction(

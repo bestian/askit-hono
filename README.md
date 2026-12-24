@@ -27,9 +27,11 @@ Also available as a LINE bot.
   back to archive.tw full-text search; an empty Vectorize result falls back
   only for Latin-script questions (the index covers the 華語 transcripts),
   while 華語 questions get an honest "outside the archive" reply.
-- **Generation** — Cloudflare Workers AI runs `@cf/google/gemma-4-26b-a4b-it`
-  (pinned in `src/utils/cagEval.ts`); `[1]`-style markers are rewritten to
-  `[^1]` footnotes linking to `archive.tw/<speech>#s<section_id>`.
+- **Generation** — Cloudflare Workers AI answers in 華語 with
+  `@cf/deepseek-ai/deepseek-v4.1-flash-1214` and in English with
+  `@cf/google/gemma-4-26b-a4b-it`, and either stands in when the other fails
+  (see `packages/cf-ai-gateway/src/workersAi.ts`); `[1]`-style markers are
+  rewritten to `[^1]` footnotes linking to `archive.tw/<speech>#s<section_id>`.
 - **LINE bot** — webhooks must ack within 2 s, so replies are three-stage:
   immediate `200 OK` (work moves to `waitUntil`), a typing indicator via
   `chat/loading/start`, then a single Reply API call with a Flex Message

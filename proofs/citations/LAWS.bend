@@ -3,7 +3,7 @@
 # Not promised:
 # * That a source says what the sentence before its citation says. It is on the subject, and
 #   whoever wants to know has to read it.
-# * That src/utils/citations.ts names the signs rightly. test/citations.test.ts tries that.
+# * That packages/cf-ai-gateway/src/citations.ts names the signs rightly. test/citations.test.ts tries that.
 # * That addresses of other sites are right. They pass.
 
 import Base

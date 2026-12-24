@@ -23,7 +23,6 @@ import {
   type CagAnswer,
   type CagRetriever,
   type CagSource,
-  DEFAULT_CAG_MODEL,
   DEFAULT_MAX_COMPLETION_TOKENS,
   DEFAULT_TOP_K,
   detectCagAnswerLanguage,
@@ -76,8 +75,8 @@ type Bindings = {
   CAG_RETRIEVER?: string
   CAG_VECTORIZE_MIN_SCORE?: string
   /**
-   * Model used by /au. Inkling 2 Small defaults to the Workers AI binding;
-   * fugu and nemotron-ultra go out via AI Gateway.
+   * Model used by /au. `auto` picks by the language of the answer on the Workers AI
+   * binding; fugu and nemotron-ultra go out via AI Gateway.
    */
   AUDREY_MODEL?: string
   SAKANA_API_KEY?: string
@@ -978,8 +977,8 @@ async function replyWithCag(
   // 全英文提問（issue #37）：以英文生成並回覆固定訊息；含中文則沿用預設繁中。
   const answerLanguage = detectCagAnswerLanguage(question)
   const lang: WebMessageLang = answerLanguage === 'en' ? 'en' : 'zh-Hant'
-  // 回答生成對齊 /au：用 Audrey skill 模型（AUDREY_MODEL 未設時與 /cag 同為 Inkling）。
-  const model = resolveAudreySkillModel(env.AUDREY_MODEL)
+  // 回答生成對齊 /au：用 Audrey skill 模型（AUDREY_MODEL 為 auto 時依回答語言選模型）。
+  const model = resolveAudreySkillModel(env.AUDREY_MODEL, answerLanguage)
   // 快取：相同問題（retriever／model／語言相同）7 天內直接用快取的答案與來源回覆，不跑檢索與 AI。
   // answerLanguage 由問題字元決定，故同一問題語言固定；en 入 key 避免沿用舊的繁中快取項。
   const cacheKey = await buildCacheKey('webhook', question, {
@@ -1161,7 +1160,10 @@ app.get('/ask/:question', async (c) => {
 })
 
 app.get('/au/status', (c) => {
-  const model = resolveAudreySkillModel(c.env.AUDREY_MODEL)
+  const model = resolveAudreySkillModel(
+    c.env.AUDREY_MODEL,
+    resolveWebLang(c.req.query('lang')) === 'en' ? 'en' : undefined,
+  )
   return c.json({
     ...getCagStatus({
       archiveBaseUrl: c.env.ASK_ARCHIVE_BASE_URL,
@@ -1215,8 +1217,8 @@ app.get('/au/:question', async (c) => {
     c.req.query('min_score') ?? c.req.query('minScore'),
     c.env.CAG_VECTORIZE_MIN_SCORE,
   )
-  const model = resolveAudreySkillModel(c.env.AUDREY_MODEL)
   const answerLanguage = lang === 'en' ? 'en' : undefined
+  const model = resolveAudreySkillModel(c.env.AUDREY_MODEL, answerLanguage)
   const cagOptions = normalizeCagOptions({
     archiveBaseUrl: c.env.ASK_ARCHIVE_BASE_URL,
     topK,
@@ -1343,7 +1345,7 @@ app.post('/au', async (c) => {
     c.env.CAG_RETRIEVER,
   )
   const answerLanguage = detectCagAnswerLanguage(question)
-  const model = resolveAudreySkillModel(c.env.AUDREY_MODEL)
+  const model = resolveAudreySkillModel(c.env.AUDREY_MODEL, answerLanguage)
   const cagOptions = normalizeCagOptions({
     archiveBaseUrl: c.env.ASK_ARCHIVE_BASE_URL,
     topK,
@@ -1487,7 +1489,7 @@ app.get('/cag/:question', async (c) => {
   // lang=en 會改變生成語言，必須一併納入 key；繁中（預設）不帶，沿用既有快取項。
   const cacheKey = await buildCacheKey('cag', question, {
     archiveBaseUrl: cagOptions.archiveBaseUrl,
-    model: DEFAULT_CAG_MODEL,
+    model: cagOptions.model,
     topK: cagOptions.topK,
     citableTopK: cagOptions.citableTopK,
     maxCompletionTokens: cagOptions.maxCompletionTokens,

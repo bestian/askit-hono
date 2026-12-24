@@ -8,7 +8,6 @@
  *   npm run eval:cag:depth -- --mode=hydrate
  *   npm run eval:cag:depth -- --cases=digital-signature,ai-governance
  *   npm run eval:cag:depth -- --audrey --mode=hydrate --model=gemma
- *   npm run eval:cag:depth -- --audrey --mode=hydrate --model=glm-5.2
  */
 import { execSync } from 'node:child_process'
 import { performance } from 'node:perf_hooks'
@@ -109,9 +108,6 @@ function parseModel(argv: string[], profile: EvalProfile): string {
   if (profile === 'cag') return CAG_MODEL_GEMMA
   if (!raw) return resolveAudreySkillModel(process.env.AUDREY_MODEL)
   if (raw === 'gemma') return resolveAudreySkillModel(CAG_MODEL_GEMMA)
-  if (raw === 'glm' || raw === 'glm-5.2') {
-    return resolveAudreySkillModel('@cf/zai-org/glm-5.2')
-  }
   return resolveAudreySkillModel(raw)
 }
 

@@ -4,7 +4,10 @@ import test from 'node:test'
 import {
   buildWorkersAiChatInput,
   resolveWorkersAiChatModel,
+  runWorkersAiChat,
   streamViaWorkersAiChat,
+  WORKERS_AI_CHAT_MODEL,
+  WORKERS_AI_CHINESE_CHAT_MODEL,
   type WorkersAiBinding,
 } from '../src/workersAi'
 
@@ -20,6 +23,30 @@ test('resolveWorkersAiChatModel only claims @cf/ ids', () => {
   assert.equal(resolveWorkersAiChatModel('fugu'), undefined)
   assert.equal(resolveWorkersAiChatModel(''), undefined)
   assert.equal(resolveWorkersAiChatModel(undefined), undefined)
+})
+
+test('auto picks the model by the language of the answer', () => {
+  assert.equal(resolveWorkersAiChatModel('auto', 'zh-Hant'), WORKERS_AI_CHINESE_CHAT_MODEL)
+  assert.equal(resolveWorkersAiChatModel('auto', 'zh'), WORKERS_AI_CHINESE_CHAT_MODEL)
+  assert.equal(resolveWorkersAiChatModel('auto', 'de'), WORKERS_AI_CHAT_MODEL)
+  assert.equal(resolveWorkersAiChatModel('auto'), WORKERS_AI_CHAT_MODEL)
+})
+
+test('the other model answers when one is retired, and a second failure is not hidden', async () => {
+  const calls: string[] = []
+  const ai = (retired: string[]): WorkersAiBinding => ({
+    async run(model) {
+      calls.push(model)
+      if (retired.includes(model)) throw new Error(`5028 ${model}`)
+      return 'answer'
+    },
+  })
+  assert.equal(await runWorkersAiChat(ai([WORKERS_AI_CHAT_MODEL]), WORKERS_AI_CHAT_MODEL, {}), 'answer')
+  assert.deepEqual(calls, [WORKERS_AI_CHAT_MODEL, WORKERS_AI_CHINESE_CHAT_MODEL])
+  await assert.rejects(
+    runWorkersAiChat(ai([WORKERS_AI_CHAT_MODEL, WORKERS_AI_CHINESE_CHAT_MODEL]), WORKERS_AI_CHINESE_CHAT_MODEL, {}),
+    /5028 @cf\/google/,
+  )
 })
 
 test('buildWorkersAiChatInput clamps tokens and disables reasoning', () => {

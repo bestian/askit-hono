@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Proves LAWS.bend and makes src/utils/citationGate.mjs from gate.bend.
+# Proves LAWS.bend and makes packages/cf-ai-gateway/src/citationGate.mjs from gate.bend.
 # Only a change to gate.bend or LAWS.bend needs this. It needs Bend 2 (https://bend-lang.com).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -14,5 +14,5 @@ done
 grep -q "ALL PROOFS CHECK" "$work/proof" || { head -40 "$work/proof"; exit 1; }
 
 "$bend" gate.bend -o "$work/gate.mjs"
-{ echo "// Made by proofs/citations/build.sh from gate.bend. Do not edit."; cat "$work/gate.mjs"; } > ../../src/utils/citationGate.mjs
+{ echo "// Made by proofs/citations/build.sh from gate.bend. Do not edit."; cat "$work/gate.mjs"; } > ../../packages/cf-ai-gateway/src/citationGate.mjs
 echo "$(grep -c '^law ' LAWS.bend) laws proved"

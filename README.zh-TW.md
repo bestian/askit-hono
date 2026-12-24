@@ -23,8 +23,10 @@
   archive.tw 的 section API 取回前後文。Vectorize 未綁定時自動回退
   archive.tw 全文搜尋；已綁定但查無結果時，僅拉丁文字（如英文）問題會回退
   全文搜尋——華語問題則誠實回覆「超出資料庫範圍」。
-- **生成** — 由 Cloudflare Workers AI 執行 `@cf/google/gemma-4-26b-a4b-it`
-  （寫死在 `src/utils/cagEval.ts`，沒有環境變數可切換）；模型輸出的 `[1]`
+- **生成** — 由 Cloudflare Workers AI 執行：華語回答用
+  `@cf/deepseek-ai/deepseek-v4.1-flash-1214`，英文回答用
+  `@cf/google/gemma-4-26b-a4b-it`，其中一個失敗時由另一個代答
+  （見 `packages/cf-ai-gateway/src/workersAi.ts`）；模型輸出的 `[1]`
   之類標記會改寫成 `[^1]` footnote，連到對應的
   `archive.tw/<speech>#s<section_id>`。
 - **LINE bot** — webhook 必須在 2 秒內回 2xx，因此採三段式非同步回覆：

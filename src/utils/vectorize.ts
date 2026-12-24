@@ -183,10 +183,12 @@ export async function retrieveCagSourcesFromVectorize(
     return []
   }
 
+  // 門檻判斷的是問題有沒有離題，最相近的一段過關就夠；逐段再篩會丟掉有用的段落。
+  if (!matches.some((match) => match.score >= minScore)) return []
+
   const seen = new Set<number>()
   const sources: CagSource[] = []
   for (const match of matches) {
-    if (!Number.isFinite(match.score) || match.score < minScore) continue
     const source = vectorMetadataToCagSource(match.metadata)
     if (!source || source.sectionId === null) continue
     if (seen.has(source.sectionId)) continue

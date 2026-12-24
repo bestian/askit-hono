@@ -117,14 +117,15 @@ test('retrieveCagSourcesFromVectorize embeds query, queries index, maps + dedups
   assert.deepEqual(aiCalls[0].input.input, ['task: search result | query: 某個問題'])
   assert.deepEqual(queriedVector, [0.1, 0.2, 0.3])
 
-  assert.equal(sources.length, 2) // 去重後
+  // 去重後；最相近的一段過了門檻，低於門檻的 789 也留下
+  assert.deepEqual(sources.map((source) => source.sectionId), [123, 456, 789])
   assert.equal(sources[0].sectionId, 123)
   assert.equal(sources[0].href, 'https://archive.tw/2024-01-01-demo#s123')
   assert.equal(sources[1].sectionId, 456)
   assert.equal(sources[1].label, '另一會議') // 無 speaker
 })
 
-test('retrieveCagSourcesFromVectorize filters matches below min score', async () => {
+test('retrieveCagSourcesFromVectorize returns nothing when even the best match is below min score', async () => {
   const ai = { run: async () => ({ data: [{ index: 0, embedding: [0.1, 0.2] }] }) }
   const vectorize: VectorizeBinding = {
     query: async () => ({

@@ -83,18 +83,19 @@
     }
   ],
 
-  // Workers AI：/cag、/au 與 LINE 用此 binding 生成回答，並用 @cf/google/embeddinggemma-300m 將問句嵌入成查詢向量。
+  // Workers AI：/cag、/au 與 LINE 用此 binding 生成回答，並用 @cf/google/embeddinggemma-2 將問句嵌入成查詢向量。
   // Workers AI: /cag, /au and LINE generate and embed questions through this binding.
   "ai": {
     "binding": "AI",
     "remote": true
   },
 
-  // Vectorize：語意檢索索引（issue #15）。索引已建立並回填約一萬筆向量（768/cosine）。
+  // Vectorize：語意檢索索引（issue #15）。索引以 embeddinggemma-2 建立，約一萬筆向量（768/cosine）。
+  // 舊索引 askit-audrey-tang（embeddinggemma-300m）留作退回之用，要退回須連同嵌入模型與門檻一起改。
   //   重建：npm run vectorize:create；增量/回填：npm run vectorize:sync
   // 查無結果時 CAG 仍會自動回退 archive.tw 檢索。
   "vectorize": [
-    { "binding": "VECTORIZE", "index_name": "askit-audrey-tang" }
+    { "binding": "VECTORIZE", "index_name": "askit-audrey-tang-2" }
   ],
 
   // D1（issue #27）：超量／異常請求追蹤 log（abuse_log）與黑名單（blacklist）。

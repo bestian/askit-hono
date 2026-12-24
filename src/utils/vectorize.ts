@@ -10,24 +10,27 @@ import type { CagSource } from './cag'
 import { buildArchiveTwSectionHref } from './search'
 
 // ── 模型與索引設定（建立索引後 dimensions/metric 不可更改）─────────────────
-// EmbeddingGemma-300m：原生 768 維、L2-normalized → 用 cosine。
+// EmbeddingGemma 2：原生 768 維、L2-normalized → 用 cosine。
+// 換嵌入模型＝換向量空間：索引與記帳表都要一起換名重建，舊索引留著可退回。
 // Native 768-dim, L2-normalized embeddings → cosine distance.
-export const EMBEDDING_MODEL = '@cf/google/embeddinggemma-300m'
+export const EMBEDDING_MODEL = '@cf/google/embeddinggemma-2'
 export const EMBEDDING_DIM = 768
 export const VECTORIZE_METRIC = 'cosine'
 /** 預設 Vectorize 索引名稱（≤64 bytes）。可由腳本／binding 覆寫。 */
-export const VECTORIZE_INDEX_NAME = 'askit-audrey-tang'
+export const VECTORIZE_INDEX_NAME = 'askit-audrey-tang-2'
 
 const DEFAULT_TOP_K = 4
 const MAX_TOP_K = 12
-export const DEFAULT_VECTORIZE_MIN_COSINE_SCORE = 0.45
+/** 2026-12-24 以 46 個相關與 18 個離題問題校準：保留 45 個、擋下全部離題。換嵌入模型時須重新校準。 */
+export const DEFAULT_VECTORIZE_MIN_COSINE_SCORE = 0.74
 
 // ── EmbeddingGemma 任務前綴（Workers AI 端點不會自動加，需自行前綴）─────────
-// 文件端：title: none | text: {content}
+// 文件端：title: {演講標題，去掉日期} | text: {content}（不帶標題時，有用的段落從 67% 掉到 58%）
 // 查詢端：task: search result | query: {content}
 // 兩端前綴一致才能讓查詢向量與文件向量落在同一語意空間，否則召回率會下降。
-export function buildDocumentEmbeddingInput(plainText: string): string {
-  return `title: none | text: ${plainText}`
+export function buildDocumentEmbeddingInput(plainText: string, displayName: string): string {
+  const title = displayName.replace(/^\d{4}-\d{2}-\d{2}\s*/, '').replaceAll('|', ' ')
+  return `title: ${title} | text: ${plainText}`
 }
 
 export function buildQueryEmbeddingInput(question: string): string {
@@ -90,26 +93,17 @@ function normalizeMinScore(value: number | undefined): number {
 
 /**
  * 從 Workers AI 嵌入回應抽出向量陣列。
- * 支援以下形狀（REST 與 binding 回傳可能不同）：
- *   { result: { data: number[][], shape } }   ← REST API
- *   { data: number[][], shape }               ← env.AI.run binding
- *   number[][]                                ← 少數情況直接回陣列
+ *   { result: { data: [{ index, embedding }] } }   ← REST API
+ *   { data: [{ index, embedding }] }               ← env.AI.run binding
  */
 export function extractEmbeddings(result: unknown): number[][] {
-  if (Array.isArray(result)) {
-    if (result.length > 0 && Array.isArray(result[0])) return result as number[][]
-    if (result.length > 0 && typeof result[0] === 'number') return [result as number[]]
-    return []
-  }
   if (!result || typeof result !== 'object') return []
   const obj = result as Record<string, unknown>
   const data = obj.data ?? (obj.result as Record<string, unknown> | undefined)?.data
-  if (Array.isArray(data)) {
-    if (data.length === 0) return []
-    if (Array.isArray(data[0])) return data as number[][]
-    if (typeof data[0] === 'number') return [data as number[]]
-  }
-  return []
+  if (!Array.isArray(data)) return []
+  return (data as { index: number; embedding: number[] }[])
+    .toSorted((a, b) => a.index - b.index)
+    .map(({ embedding }) => embedding)
 }
 
 /** 取第一個向量；查詢時一次只嵌入一段。 */
@@ -166,7 +160,7 @@ export async function retrieveCagSourcesFromVectorize(
   let embedding: number[] | null = null
   try {
     const result = await ai.run(EMBEDDING_MODEL, {
-      text: [buildQueryEmbeddingInput(trimmed)],
+      input: [buildQueryEmbeddingInput(trimmed)],
     })
     embedding = extractEmbedding(result)
   } catch (e) {
@@ -180,6 +174,8 @@ export async function retrieveCagSourcesFromVectorize(
     const queryResult = await vectorize.query(embedding, {
       topK,
       returnMetadata: 'all',
+      // 不要求向量時 Vectorize 只回近似分數，尺度低約 0.2，門檻會失準。
+      returnValues: true,
     })
     matches = Array.isArray(queryResult?.matches) ? queryResult.matches : []
   } catch (e) {

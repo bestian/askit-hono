@@ -336,7 +336,7 @@ test('security headers apply to manual responses, cache hits, and CAG streams', 
     {
       AI: {
         run: async (_model: string, input: Record<string, unknown>) => {
-          if ('text' in input) return { data: [[0.1, 0.2, 0.3]] }
+          if ('input' in input) return { data: [{ index: 0, embedding: [0.1, 0.2, 0.3] }] }
           return { response: '這是串流回答 [1]' }
         },
       },
@@ -496,7 +496,7 @@ test('public CAG returns html not-found body with archive.tw link when retrieval
   try {
     const env = {
       AI: {
-        run: async () => ({ data: [[0.1, 0.2, 0.3]] }),
+        run: async () => ({ data: [{ index: 0, embedding: [0.1, 0.2, 0.3] }] }),
       },
       VECTORIZE: {
         query: async () => ({ matches: [] }),
@@ -911,7 +911,7 @@ test('public CAG endpoint picks the model by language, not by query, and the oth
   const ai = {
     run: async (model: string, input: Record<string, unknown>) => {
       aiCalls.push({ model, input })
-      if ('text' in input) return { data: [[0.1, 0.2, 0.3]] }
+      if ('input' in input) return { data: [{ index: 0, embedding: [0.1, 0.2, 0.3] }] }
       if (retired === model) throw new Error('5028: Model has been deprecated')
       return { response: '測試回答 [1]' }
     },
@@ -981,7 +981,7 @@ test('/au uses Audrey skill prompt, selected safe model, strict citations, and s
   const ai = {
     run: async (model: string, input: Record<string, unknown>) => {
       aiCalls.push({ model, input })
-      if ('text' in input) return { data: [[0.1, 0.2, 0.3]] }
+      if ('input' in input) return { data: [{ index: 0, embedding: [0.1, 0.2, 0.3] }] }
       return {
         response:
           '仁工智慧提升公民肌力 [1]。越界 [9]。假章節 [63852758]。原始網址 https://archive.tw/2026-05-28-demo#s63852758。',
@@ -1087,7 +1087,7 @@ test('/au cache key varies by the selected Audrey model', async () => {
     const env = {
       AI: {
         run: async (_model: string, input: Record<string, unknown>) => {
-          if ('text' in input) return { data: [[0.1, 0.2, 0.3]] }
+          if ('input' in input) return { data: [{ index: 0, embedding: [0.1, 0.2, 0.3] }] }
           return { response: '答案 [1]' }
         },
       },
@@ -1284,7 +1284,7 @@ test('public CAG does not cache blank, short, or known-bad streamed answers', as
       },
       AI: {
         run: async (_model: string, input: Record<string, unknown>) => {
-          if ('text' in input) return { data: [[0.1, 0.2, 0.3]] }
+          if ('input' in input) return { data: [{ index: 0, embedding: [0.1, 0.2, 0.3] }] }
           return { response: answer }
         },
       },
@@ -1586,7 +1586,7 @@ test('webhook answers all-English questions in English (issue #37)', async () =>
         },
         AI: {
           run: async (_model: string, input: Record<string, unknown>) => {
-            if ('text' in input) return { data: [[0.1, 0.2, 0.3]] }
+            if ('input' in input) return { data: [{ index: 0, embedding: [0.1, 0.2, 0.3] }] }
             completionMessages.push(input.messages as { role: string; content: string }[])
             return 'Plurality is collaborative diversity. [1]'
           },

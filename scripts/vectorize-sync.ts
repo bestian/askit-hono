@@ -2,7 +2,7 @@
  * Issue #15 — 建置 / 增量同步 Cloudflare Vectorize 語意索引（可中斷續跑）。
  *
  * 一支冪等腳本同時涵蓋 issue 的第 2～4 步：
- *   1.（若不存在）建立 D1 記帳表 askit_vectorize_progress(section_id, is_vectorized, …)
+ *   1.（若不存在）建立 D1 記帳表 askit_vectorize_progress_2(section_id, is_vectorized, …)
  *   2. 將「符合 fuse index 條件」的段落 section_id 同步進該表（INSERT OR IGNORE）
  *      並以 content_sha 偵測內容變更 → 重設 is_vectorized=0 以重嵌
  *   3. 逐批處理 is_vectorized=0 的段落：REST 嵌入 → wrangler vectorize upsert → 標記 1
@@ -22,8 +22,8 @@
  * 選填環境變數：
  *   D1_DATABASE             逐字稿來源 D1（預設 sayit-database）
  *   VECTORIZE_D1_DATABASE   記帳表所在 D1（預設同 D1_DATABASE；可指向獨立 DB 以零碰撞）
- *   VECTORIZE_PROGRESS_TABLE 記帳表名（預設 askit_vectorize_progress）
- *   VECTORIZE_INDEX         Vectorize 索引名（預設 askit-audrey-tang）
+ *   VECTORIZE_PROGRESS_TABLE 記帳表名（預設 askit_vectorize_progress_2）
+ *   VECTORIZE_INDEX         Vectorize 索引名（預設 askit-audrey-tang-2）
  *   SPEAKER_LIKE            speakers.name LIKE（預設 '唐鳳%'，與 build:index 一致）
  *   MAX_SECTION_CHARS       段落純文字字數上限（預設 175，與 build:index 不一致，較寬鬆）。
  *                           超長段落並不會撐爆向量（768 維固定），嵌入輸入與 metadata
@@ -93,7 +93,7 @@ loadDevVarsFallback()
 
 const D1_DATABASE = process.env.D1_DATABASE ?? 'sayit-database'
 const VECTORIZE_D1_DATABASE = process.env.VECTORIZE_D1_DATABASE ?? D1_DATABASE
-const PROGRESS_TABLE = process.env.VECTORIZE_PROGRESS_TABLE ?? 'askit_vectorize_progress'
+const PROGRESS_TABLE = process.env.VECTORIZE_PROGRESS_TABLE ?? 'askit_vectorize_progress_2'
 const VECTORIZE_INDEX = process.env.VECTORIZE_INDEX ?? VECTORIZE_INDEX_NAME
 const SPEAKER_LIKE = process.env.SPEAKER_LIKE ?? '唐鳳%'
 const MAX_SECTION_CHARS = Number(process.env.MAX_SECTION_CHARS ?? '175')
@@ -156,8 +156,7 @@ function sqlString(value: string): string {
   return `'${value.replace(/'/g, "''")}'`
 }
 
-// 嵌入模型（embeddinggemma-300m）約 2,048 token 視窗：繁中以字≈token 估算，
-// 1,800 字以內穩妥；英文同上限時遠低於視窗。超出部分模型本來就讀不到。
+// 嵌入模型（embeddinggemma-2）有 8,192 token 視窗；1,800 字足以代表一個段落的主題。
 const EMBED_INPUT_MAX_CHARS = 1_800
 // Vectorize metadata 上限 10 KiB/vector；CJK 每字最多 3 bytes，2,500 字 ≈ 7.5 KiB，
 // 加其餘欄位仍安全。runtime 會以 section API 取回完整內容，截斷不影響回答品質。
@@ -279,7 +278,7 @@ async function embedTexts(texts: string[]): Promise<number[][]> {
           Authorization: `Bearer ${API_TOKEN}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ text: texts }),
+        body: JSON.stringify({ input: texts }),
       })
       if (!res.ok) {
         const body = (await res.text()).slice(0, 500)
@@ -486,7 +485,10 @@ async function processPending(
     if (rows.length === 0) continue
 
     const inputs = rows.map((r) =>
-      buildDocumentEmbeddingInput(truncateChars(r.plainText, EMBED_INPUT_MAX_CHARS)),
+      buildDocumentEmbeddingInput(
+        truncateChars(r.plainText, EMBED_INPUT_MAX_CHARS),
+        r.metadata.display_name,
+      ),
     )
     const vectors = await embedTexts(inputs)
 

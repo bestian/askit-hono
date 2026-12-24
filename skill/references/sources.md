@@ -28,7 +28,7 @@ numbers `persona.md` and `SKILL.md` are written from.
 ## Bilingual coverage
 
 - **Vectorize index `askit-audrey-tang`** (768-dim cosine,
-  `@cf/google/embeddinggemma-300m`) covers the **華語 transcripts** — it is
+  `@cf/google/embeddinggemma-2`) covers the **華語 transcripts** — it is
   the retrieval layer for `/cag` when the question contains Han characters.
 - **Latin-script questions** (no Han characters) fall back to
   archive.tw full-text search, since the Vectorize index is deliberately

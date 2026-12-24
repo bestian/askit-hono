@@ -18,8 +18,8 @@
 
 ![CAG 系統設計](design/CAG-system-design.svg)
 
-- **檢索** — 問題先以 `@cf/google/embeddinggemma-300m`（768 維）轉成向量，到
-  Vectorize 索引 `askit-audrey-tang`（cosine）找最相近的段落，再透過
+- **檢索** — 問題先以 `@cf/google/embeddinggemma-2`（768 維）轉成向量，到
+  Vectorize 索引 `askit-audrey-tang-2`（cosine）找最相近的段落，再透過
   archive.tw 的 section API 取回前後文。Vectorize 未綁定時自動回退
   archive.tw 全文搜尋；已綁定但查無結果時，僅拉丁文字（如英文）問題會回退
   全文搜尋——華語問題則誠實回覆「超出資料庫範圍」。
@@ -94,7 +94,7 @@ npm run r2:lifecycle   # 對答案快取 bucket 套用 7 天 lifecycle 規則
 ### 2. 建立 Vectorize 索引
 
 ```bash
-npm run vectorize:create   # askit-audrey-tang，768 維，cosine
+npm run vectorize:create   # askit-audrey-tang-2，768 維，cosine
 npm run vectorize:sync     # 從逐字稿回填 embedding
 ```
 

@@ -13,20 +13,14 @@ import {
 
 test('embedding inputs use EmbeddingGemma task prefixes', () => {
   assert.equal(buildQueryEmbeddingInput('地神香火'), 'task: search result | query: 地神香火')
-  assert.equal(buildDocumentEmbeddingInput('某段逐字稿'), 'title: none | text: 某段逐字稿')
+  assert.equal(buildDocumentEmbeddingInput('某段逐字稿', '2024-01-01 甲|乙對談'), 'title: 甲 乙對談 | text: 某段逐字稿')
 })
 
-test('extractEmbeddings handles REST, binding, and raw shapes', () => {
-  // REST API：{ result: { data: [[...]] } }
-  assert.deepEqual(extractEmbeddings({ result: { data: [[1, 2, 3]] } }), [[1, 2, 3]])
-  // binding：{ data: [[...]] }
-  assert.deepEqual(extractEmbeddings({ data: [[4, 5]] }), [[4, 5]])
-  // 直接二維陣列
-  assert.deepEqual(extractEmbeddings([[6, 7]]), [[6, 7]])
-  // 單一向量（一維）→ 包成一筆
-  assert.deepEqual(extractEmbeddings([8, 9]), [[8, 9]])
-  // 取第一筆
-  assert.deepEqual(extractEmbedding({ data: [[1], [2]] }), [1])
+test('extractEmbeddings handles REST and binding shapes in input order', () => {
+  const data = [{ index: 1, embedding: [3, 4] }, { index: 0, embedding: [1, 2] }]
+  assert.deepEqual(extractEmbeddings({ result: { data } }), [[1, 2], [3, 4]])
+  assert.deepEqual(extractEmbeddings({ data }), [[1, 2], [3, 4]])
+  assert.deepEqual(extractEmbedding({ data }), [1, 2])
   assert.equal(extractEmbedding({}), null)
 })
 
@@ -56,7 +50,7 @@ test('retrieveCagSourcesFromVectorize embeds query, queries index, maps + dedups
   const ai = {
     run: async (model: string, input: Record<string, unknown>) => {
       aiCalls.push({ model, input })
-      return { data: [[0.1, 0.2, 0.3]] }
+      return { data: [{ index: 0, embedding: [0.1, 0.2, 0.3] }] }
     },
   }
 
@@ -65,6 +59,7 @@ test('retrieveCagSourcesFromVectorize embeds query, queries index, maps + dedups
     query: async (vector, options) => {
       queriedVector = vector
       assert.equal(options?.returnMetadata, 'all')
+      assert.equal(options?.returnValues, true)
       return {
         matches: [
           {
@@ -102,7 +97,7 @@ test('retrieveCagSourcesFromVectorize embeds query, queries index, maps + dedups
           },
           {
             id: '789',
-            score: 0.44,
+            score: 0.73,
             metadata: {
               section_id: 789,
               filename: '2024-03-03-demo',
@@ -118,25 +113,26 @@ test('retrieveCagSourcesFromVectorize embeds query, queries index, maps + dedups
   const sources = await retrieveCagSourcesFromVectorize(ai, vectorize, '某個問題', { topK: 6 })
 
   assert.equal(aiCalls.length, 1)
-  assert.equal(aiCalls[0].model, '@cf/google/embeddinggemma-300m')
-  assert.deepEqual(aiCalls[0].input.text, ['task: search result | query: 某個問題'])
+  assert.equal(aiCalls[0].model, '@cf/google/embeddinggemma-2')
+  assert.deepEqual(aiCalls[0].input.input, ['task: search result | query: 某個問題'])
   assert.deepEqual(queriedVector, [0.1, 0.2, 0.3])
 
-  assert.equal(sources.length, 2) // 去重後
+  // 去重後；最相近的一段過了門檻，低於門檻的 789 也留下
+  assert.deepEqual(sources.map((source) => source.sectionId), [123, 456, 789])
   assert.equal(sources[0].sectionId, 123)
   assert.equal(sources[0].href, 'https://archive.tw/2024-01-01-demo#s123')
   assert.equal(sources[1].sectionId, 456)
   assert.equal(sources[1].label, '另一會議') // 無 speaker
 })
 
-test('retrieveCagSourcesFromVectorize filters matches below min score', async () => {
-  const ai = { run: async () => ({ data: [[0.1, 0.2]] }) }
+test('retrieveCagSourcesFromVectorize returns nothing when even the best match is below min score', async () => {
+  const ai = { run: async () => ({ data: [{ index: 0, embedding: [0.1, 0.2] }] }) }
   const vectorize: VectorizeBinding = {
     query: async () => ({
       matches: [
         {
           id: '1',
-          score: 0.44,
+          score: 0.73,
           metadata: {
             section_id: 1,
             filename: '2024-01-01-demo',
@@ -150,13 +146,13 @@ test('retrieveCagSourcesFromVectorize filters matches below min score', async ()
 
   assert.deepEqual(await retrieveCagSourcesFromVectorize(ai, vectorize, 'q'), [])
   assert.equal(
-    (await retrieveCagSourcesFromVectorize(ai, vectorize, 'q', { minScore: 0.44 })).length,
+    (await retrieveCagSourcesFromVectorize(ai, vectorize, 'q', { minScore: 0.73 })).length,
     1,
   )
 })
 
 test('retrieveCagSourcesFromVectorize returns [] on embed/query failure or empty', async () => {
-  const okAi = { run: async () => ({ data: [[1, 2]] }) }
+  const okAi = { run: async () => ({ data: [{ index: 0, embedding: [1, 2] }] }) }
 
   // 查詢拋錯 → []
   const throwingVectorize: VectorizeBinding = {

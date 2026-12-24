@@ -57,8 +57,8 @@ askit-hono's existing retrieval** — do not build anything new:
   deployed askit-hono instance).
 - **`GET /ask/:question`** — closest single transcript section via the R2 Fuse
   index (same deployed instance).
-- Inside the Worker runtime, the **`askit-audrey-tang` Vectorize index**
-  (768-dim, cosine, `@cf/google/embeddinggemma-300m`); the Vectorize index
+- Inside the Worker runtime, the **`askit-audrey-tang-2` Vectorize index**
+  (768-dim, cosine, `@cf/google/embeddinggemma-2`); the Vectorize index
   covers the 華語 transcripts; Latin-script questions fall back to archive.tw
   search.
 

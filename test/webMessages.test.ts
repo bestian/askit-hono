@@ -111,7 +111,7 @@ test('GET /cag/:question localises the not-found 404 via ?lang=en', async () => 
   const makeEnv = () => ({
     AI: {
       run: async (_model: string, input: Record<string, unknown>) => {
-        if ('text' in input) return { data: [[0.1, 0.2, 0.3]] }
+        if ('input' in input) return { data: [{ index: 0, embedding: [0.1, 0.2, 0.3] }] }
         throw new Error('completion should not run without sources')
       },
     },
@@ -205,7 +205,7 @@ test('GET /cag falls back to archive retrieval for Han-free questions when Vecto
       {
         AI: {
           run: async (_model: string, input: Record<string, unknown>) => {
-            if ('text' in input) return { data: [[0.1, 0.2, 0.3]] }
+            if ('input' in input) return { data: [{ index: 0, embedding: [0.1, 0.2, 0.3] }] }
             return 'Plurality is collaborative diversity. [1]'
           },
         },

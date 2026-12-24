@@ -18,7 +18,7 @@
 
 | 項目 | 值 | 備註 |
 |---|---|---|
-| 嵌入模型 | `@cf/google/embeddinggemma-300m` | Workers AI 上即有；多語含中文 |
+| 嵌入模型 | `@cf/google/embeddinggemma-300m`（2026-12-24 起改用 `embeddinggemma-2`，索引 `askit-audrey-tang-2`） | Workers AI 上即有；多語含中文 |
 | 向量維度 | **768**（原生） | 建立索引後**不可更改** |
 | 相似度 | **cosine** | 模型輸出 L2-normalized；建立後**不可更改** |
 | 索引名 | `askit-audrey-tang` | ≤64 bytes |

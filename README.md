@@ -20,8 +20,8 @@ Also available as a LINE bot.
 
 ![CAG system design](design/CAG-system-design.svg)
 
-- **Retrieval** — questions are embedded with `@cf/google/embeddinggemma-300m`
-  (768-dim) and matched against the Vectorize index `askit-audrey-tang`
+- **Retrieval** — questions are embedded with `@cf/google/embeddinggemma-2`
+  (768-dim) and matched against the Vectorize index `askit-audrey-tang-2`
   (cosine); hits are hydrated through the archive.tw section API for
   surrounding context. If the Vectorize binding is missing, retrieval falls
   back to archive.tw full-text search; an empty Vectorize result falls back
@@ -102,7 +102,7 @@ npm run r2:lifecycle   # apply the 7-day lifecycle rule to the answer-cache buck
 ### 2. Create the Vectorize index
 
 ```bash
-npm run vectorize:create   # askit-audrey-tang, 768 dimensions, cosine
+npm run vectorize:create   # askit-audrey-tang-2, 768 dimensions, cosine
 npm run vectorize:sync     # backfill embeddings from the transcript archive
 ```
 

@@ -1886,6 +1886,20 @@ test('markdownCitationFootnotes rewrites numbered citations and appends used not
   )
 })
 
+test('markdownCitationFootnotes gives a mark that the model writes itself its footnote', async () => {
+  const input = new ReadableStream<string>({
+    start(controller) {
+      controller.enqueue('A [^1] B [^')
+      controller.enqueue('99]')
+      controller.close()
+    },
+  })
+  const output = await streamToString(
+    input.pipeThrough(markdownCitationFootnotes(['[One](https://archive.tw/one#s1)'])),
+  )
+  assert.equal(output, 'A [^1] B [99]\n\n[^1]: [One](https://archive.tw/one#s1)\n')
+})
+
 test('retrieveCagSources searches archive and hydrates sections with neighbors', async () => {
   const originalFetch = globalThis.fetch
   const requests: string[] = []
